@@ -45,7 +45,7 @@ dsh-go 手机 App 的本地原生插件，也是 `hoi4-alt-history` 技能的界
 - **`court` 人物与集团**：每个角色一张卡（原型/派系徽章、能力/忠诚/野心/民意、腐化/把柄/话语权、议程/国策）；派系话语权柱图；既得利益集团表（年租/组织力/态度/底线）。
 - **`laws` 立法否决**：四步流程（受损名单 → 反对 vs 支持 → 裁决 → 执行与反扑）、最新法案结果、**起草选项**（财产公示/反垄断/医保/裁军/环保/公开计票/自己写）→ 把按 `lawmaking.md` 结算的提示词插入输入框、集团表、立法记录。
 - **`setup` 开局向导**：年代/国家/难度/路线 + 四档难度对比（轻松/标准/真实·默认/铁人）；点「生成开局指令」只放进输入框，用户自己发送。
-- **输入条**：`2029·09 苏 GDP28010 支87`，有国势预警标黄；`.bin` 校验失败显示 `钢四 · 存档校验失败`。
+- **输入条**：`1936·03 示例 GDP330 支62`，有国势预警标黄；`.bin` 校验失败显示 `钢四 · 存档校验失败`。
 - 旧 App（`caps.components` 不含 `badge` 等）自动回退为 v1 列表/表格视图。
 
 ## 状态结构（`.bin` 解密后的 `state`）
@@ -54,28 +54,28 @@ dsh-go 手机 App 的本地原生插件，也是 `hoi4-alt-history` 技能的界
 
 ```json
 {
-  "campaign": {"country": "…", "year": 2029, "month": 9, "difficulty": "真实", "route": "历史线", "divergence": 0},
-  "economy": {"gdp": 28010, "gdpGrowth": 2.7, "industry": 15760, "industryIndex": 125,
-              "steel": 182700, "coal": 465200, "oil": 143000, "power": 1021,
-              "revenue": 997, "spending": 1097, "deficit": 100, "debtRatio": 34.8,
-              "inflation": 5.5, "unemployment": 6.7, "exports": 642, "imports": 458,
-              "reserves": 598.0, "militaryShare": 8.8},
-  "society": {"population": 219.2, "approval": 87, "stability": 88},
-  "military": {"divisions": 144, "equipmentRate": 83, "tanks": 4500, "aircraft": 2800},
-  "project": {"name": "战略计划 2026", "progress": 15, "total": 30},
-  "crisis": {"fiscal": 54, "elite": 47, "legitimacy": 52, "periphery": 31, "welfare": 57, "external": 38},
-  "crisisFlags": {"warning": ["periphery"], "countdown": null, "cascade": false},
-  "pressure": 2,
-  "laws": [{"id": "L-2029-08-01", "name": "…", "proposedBy": "…", "status": "gutted",
-            "support": 44, "oppose": 21, "note": "…", "at": "2029-08"}],
-  "vetoPlayers": [{"name": "…", "asset": "…", "rent": 120, "organize": 5, "mood": 1,
+  "campaign": {"country": "示例国", "year": 1936, "month": 3, "difficulty": "真实", "route": "历史线", "divergence": 0},
+  "economy": {"gdp": 330, "gdpGrowth": 4.2, "industry": 150, "industryIndex": 103,
+              "steel": 1900, "coal": 35000, "oil": 400, "power": 500,
+              "revenue": 42, "spending": 46, "deficit": 4, "debtRatio": 22,
+              "inflation": 1.8, "unemployment": 8.5, "exports": 21, "imports": 19,
+              "reserves": 3.5, "militaryShare": 9},
+  "society": {"population": 68.5, "approval": 62, "stability": 58},
+  "military": {"divisions": 30, "equipmentRate": 92, "tanks": 300, "aircraft": 240},
+  "project": {"name": "示例计划", "progress": 21, "total": 70},
+  "crisis": {"fiscal": 60, "elite": 58, "legitimacy": 55, "periphery": 62, "welfare": 60, "external": 52},
+  "crisisFlags": {"warning": ["external"], "countdown": null, "cascade": false},
+  "pressure": 1,
+  "laws": [{"id": "L-1936-03", "name": "示例法", "proposedBy": "…", "status": "blocked",
+            "support": 12, "oppose": 52, "note": "…", "at": "1936-03"}],
+  "vetoPlayers": [{"name": "示例协会", "asset": "…", "rent": 30, "organize": 4, "mood": -2,
                    "vetoes": ["…"], "bottomLine": "…"}],
-  "characters": [{"name": "…", "role": "…", "archetype": "…", "faction": "…", "ability": 4,
-                  "loyalty": 60, "ambition": 71, "pop": 53, "corruption": 1,
+  "characters": [{"name": "示例人物", "role": "…", "archetype": "…", "faction": "…", "ability": 4,
+                  "loyalty": 55, "ambition": 70, "pop": 50, "corruption": 1,
                   "leverage": "…", "agenda": "…", "focus": "…", "clout": 3}],
   "factions": {"…": {"power": 49, "line": "…"}},
-  "log": [{"at": "2029-08", "text": "≤28 字"}],
-  "updatedAt": "2029-08-31T22:00:00+08:00"
+  "log": [{"at": "1936-03", "text": "≤28 字"}],
+  "updatedAt": "2026-01-01T00:00:00+08:00"
 }
 ```
 
@@ -134,15 +134,15 @@ cp /tmp/hoi4_state.json /tmp/hoi4_state.json  # 助手每回合生成在 /tmp
 
 # Python
 python3 "$DSH_HOME/skills/hoi4-alt-history/scripts/save_io.py" \
-  pack --base hoi4-save/CCCP-2028 --state /tmp/hoi4_state.json
-python3 …/save_io.py verify hoi4-save/CCCP-2028.bin
-python3 …/save_io.py unpack hoi4-save/CCCP-2028.bin --out /tmp/hoi4_state.json
+  pack --base hoi4-save/SAVE --state /tmp/hoi4_state.json
+python3 …/save_io.py verify hoi4-save/SAVE.bin
+python3 …/save_io.py unpack hoi4-save/SAVE.bin --out /tmp/hoi4_state.json
 
 # JS / pnpm（无第三方依赖）
 node "$DSH_HOME/skills/hoi4-alt-history/scripts/save_io.mjs" \
-  pack --base hoi4-save/CCCP-2028 --state /tmp/hoi4_state.json
-pnpm save:verify hoi4-save/CCCP-2028.bin
-pnpm save:unpack hoi4-save/CCCP-2028.bin --out /tmp/hoi4_state.json
+  pack --base hoi4-save/SAVE --state /tmp/hoi4_state.json
+pnpm save:verify hoi4-save/SAVE.bin
+pnpm save:unpack hoi4-save/SAVE.bin --out /tmp/hoi4_state.json
 ```
 
 - 宿主后备：把同一份 `.bin` 复制到 `$DSH_HOME/dsh-go/hoi4/<存档名>.bin`（这样脱离工作区映射的会话也能读到；不再同步 `state.json`）。
@@ -153,8 +153,8 @@ pnpm save:unpack hoi4-save/CCCP-2028.bin --out /tmp/hoi4_state.json
 
 1. 载入技能 `hoi4-alt-history`（真实难度、国策=角色、立法否决、既得利益、解体）。
 2. 解包当前状态到临时文件并读取：
-   `python3 <skill>/scripts/save_io.py unpack hoi4-save/CCCP-2028.bin --out /tmp/hoi4_state.json`
-   需要查历史时用 `python3` 的 `sqlite3` 读 `hoi4-save/CCCP-2028.db`。
+   `python3 <skill>/scripts/save_io.py unpack hoi4-save/SAVE.bin --out /tmp/hoi4_state.json`
+   需要查历史时用 `python3` 的 `sqlite3` 读 `hoi4-save/SAVE.db`。
 3. 按 SKILL.md 的回合顺序结算：国策/立法/角色 → 生产 GDP → 财政 → 货币 → 外贸 → 社会 → 外交战争 → 国势/解体 → 事件。
 4. 把新状态写回 `/tmp/hoi4_state.json` → 用 `save_io.py` 或 `save_io.mjs` `pack --base hoi4-save/<存档名> --state /tmp/hoi4_state.json` → `verify` → 复制 `.bin` 到宿主后备 → **删掉临时文件**。
 5. 回复格式：简报 150–250 字（结尾「本回合焦点」）→ 代码块面板（含国势与暗流）→ 人物一行 → 若有新法加「立法」行 → 3 个挂具体角色/派系的带代价国策选项 + ④ 自由指令。
@@ -179,6 +179,6 @@ pnpm save:unpack hoi4-save/CCCP-2028.bin --out /tmp/hoi4_state.json
 ```bash
 node ~/.dsh/skills/dsh-go-plugin/kit/bin/check.mjs \
   ~/.dsh/dsh-go/plugins/local-hoi4-command --load --lang zh
-python3 ~/.dsh/skills/hoi4-alt-history/scripts/save_io.py verify hoi4-save/CCCP-2028.bin
-node ~/.dsh/skills/hoi4-alt-history/scripts/save_io.mjs verify hoi4-save/CCCP-2028.bin
+python3 ~/.dsh/skills/hoi4-alt-history/scripts/save_io.py verify hoi4-save/SAVE.bin
+node ~/.dsh/skills/hoi4-alt-history/scripts/save_io.mjs verify hoi4-save/SAVE.bin
 ```

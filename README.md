@@ -29,7 +29,8 @@ keys/
 package.json / pnpm-lock.yaml  JS 工具脚本（pnpm save:seal / save:verify / save:unpack）
 ```
 
-> 存档数据、`.db`、明文密钥不入库（见 `.gitignore`）。
+> **存档数据禁止入库/上传**：`hoi4-save/`、`*.bin`、`*.db`、`state.json`、`backup/` 全部由 `.gitignore` + `.githooks/pre-commit` 拦截。
+> 克隆后请执行 `pnpm hooks:install`（等价于 `git config core.hooksPath .githooks && chmod +x .githooks/pre-commit`）启用本地拦截。
 
 ## 快速开始（dsh-go 手机 App / 本机）
 
@@ -61,7 +62,7 @@ node ~/.dsh/skills/dsh-go-plugin/kit/bin/check.mjs ~/.dsh/dsh-go/plugins/local-h
 
 ## 存档：加密、防改、无明文
 
-当前存档（例 `CCCP-2028`）同名三件套 + 叙事：
+每份存档（例 `SAVE`）同名三件套 + 叙事（**存档文件禁止提交到本仓库**）：
 
 | 文件 | 内容 |
 | --- | --- |
@@ -95,14 +96,14 @@ node ~/.dsh/skills/dsh-go-plugin/kit/bin/check.mjs ~/.dsh/dsh-go/plugins/local-h
 
 ```bash
 # Python
-python3 hoi4-alt-history/scripts/save_io.py pack --base hoi4-save/CCCP-2028 --state /tmp/hoi4_state.json
-python3 hoi4-alt-history/scripts/save_io.py verify hoi4-save/CCCP-2028.bin
-python3 hoi4-alt-history/scripts/save_io.py unpack hoi4-save/CCCP-2028.bin --out /tmp/hoi4_state.json
+python3 hoi4-alt-history/scripts/save_io.py pack --base hoi4-save/SAVE --state /tmp/hoi4_state.json
+python3 hoi4-alt-history/scripts/save_io.py verify hoi4-save/SAVE.bin
+python3 hoi4-alt-history/scripts/save_io.py unpack hoi4-save/SAVE.bin --out /tmp/hoi4_state.json
 
 # JS / pnpm
-pnpm save:seal  --base hoi4-save/CCCP-2028 --state /tmp/hoi4_state.json
-pnpm save:verify hoi4-save/CCCP-2028.bin
-pnpm save:unpack hoi4-save/CCCP-2028.bin --out /tmp/hoi4_state.json
+pnpm save:seal  --base hoi4-save/SAVE --state /tmp/hoi4_state.json
+pnpm save:verify hoi4-save/SAVE.bin
+pnpm save:unpack hoi4-save/SAVE.bin --out /tmp/hoi4_state.json
 ```
 
 密钥目录：`$DSH_HOME/dsh-go/hoi4/keys/`

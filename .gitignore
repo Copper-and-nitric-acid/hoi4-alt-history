@@ -1,12 +1,25 @@
-node_modules/
-*.tmp
+# ==== NEVER commit saves / save data / backups ====
 hoi4-save/
+**/hoi4-save/
+backup/
+**/backup/
+*.bin
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
 state.json
-# never commit plaintext key material
+state-*.json
+*.tmp
+node_modules/
+# plaintext key material (only keys/secrets.7z + keys/rrrt.txt belong in the repo)
 keys/hmac.key
 keys/public.crt
 keys/private.key
 keys/keystore.p12
+keys/truststore.p12
 keys/.pass
-keys/keys.tar
+keys/secrets/
 *.dec.tar
+*.decrypted

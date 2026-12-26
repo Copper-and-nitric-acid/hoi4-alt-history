@@ -1,0 +1,12 @@
+#!/bin/sh
+# Refuse to commit saves, backups, DB/bin blobs or plaintext keys.
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$files" ] && exit 0
+bad=$(printf '%s\n' "$files" | grep -E '(^|/)hoi4-save/|(^|/)backup/|\.(bin|db|sqlite|sqlite3|sqlite-wal|sqlite-shm)$|(^|/)state\.json$|(^|/)state-[0-9].*\.json$|(^|/)keys/(hmac\.key|public\.crt|private\.key|keystore\.p12|truststore\.p12|\.pass)$|\.dec\.(tar|7z)$' || true)
+if [ -n "$bad" ]; then
+  echo "✗ 禁止提交存档/明文密钥（.gitignore 已拦截）:" >&2
+  printf '  %s\n' $bad >&2
+  echo "  如确需改动，请先移出仓库；存档只应存在于 hoi4-save/ 并通过 .bin 加密保存。" >&2
+  exit 1
+fi
+exit 0

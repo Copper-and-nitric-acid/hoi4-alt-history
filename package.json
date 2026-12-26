@@ -9,6 +9,7 @@
     "save:seal": "node hoi4-alt-history/scripts/save_io.mjs pack",
     "save:verify": "node hoi4-alt-history/scripts/save_io.mjs verify",
     "save:unpack": "node hoi4-alt-history/scripts/save_io.mjs unpack",
-    "save:verify:py": "python3 hoi4-alt-history/scripts/save_io.py verify"
+    "save:verify:py": "python3 hoi4-alt-history/scripts/save_io.py verify",
+    "hooks:install": "git config core.hooksPath .githooks && chmod +x .githooks/pre-commit"
   }
 }

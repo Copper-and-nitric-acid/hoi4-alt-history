@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """hoi4-alt-history save sealer / verifier.
 
-Each campaign `<name>` (example: CCCP-2028) has:
+Each campaign `<name>` (example: SAVE) has:
   <name>.bin  authoritative sealed state
   <name>.db   SQLite history of snapshots / cast / lobbies / laws
   <name>.yml  readable sidecar (NOT authoritative; editing it does nothing)
