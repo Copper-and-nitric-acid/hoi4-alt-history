@@ -1,0 +1,12 @@
+node_modules/
+*.tmp
+hoi4-save/
+state.json
+# never commit plaintext key material
+keys/hmac.key
+keys/public.crt
+keys/private.key
+keys/keystore.p12
+keys/.pass
+keys/keys.tar
+*.dec.tar

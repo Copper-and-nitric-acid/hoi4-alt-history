@@ -1,0 +1,108 @@
+{
+  "name": "local-hoi4-command",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "钢铁雄心指挥台",
+      "en": "HOI4 Command"
+    },
+    "icon": "flag",
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "open-command",
+          "label": {
+            "zh": "钢四",
+            "en": "HOI4"
+          },
+          "icon": "flag",
+          "effect": {
+            "type": "open",
+            "page": "panel:command"
+          }
+        },
+        {
+          "id": "advance",
+          "label": {
+            "zh": "推进一月",
+            "en": "Next month"
+          },
+          "icon": "play",
+          "effect": {
+            "type": "insert",
+            "text": "推进一个月：先让世界动，再结算国策与角色、生产与 GDP、财政货币外贸、外交战争与国势/危机判定，最后给我三个挂在具体角色上的带代价国策选项；结算后更新 state.json，用 save_io.py pack 封存 .bin 并同步 .yml/.db。"
+          }
+        }
+      ],
+      "composer.strip": [
+        {
+          "id": "hoi4-strip",
+          "icon": "flag",
+          "panel": "command"
+        }
+      ],
+      "panels": [
+        {
+          "id": "command",
+          "title": {
+            "zh": "指挥台",
+            "en": "Command"
+          },
+          "icon": "flag",
+          "placement": [
+            "chat.panel",
+            "features"
+          ]
+        },
+        {
+          "id": "setup",
+          "title": {
+            "zh": "开局向导",
+            "en": "New campaign"
+          },
+          "icon": "play",
+          "placement": [
+            "chat.panel",
+            "features"
+          ]
+        },
+        {
+          "id": "court",
+          "title": {
+            "zh": "人物与集团",
+            "en": "Court & lobbies"
+          },
+          "icon": "team",
+          "placement": [
+            "chat.panel",
+            "features"
+          ]
+        },
+        {
+          "id": "laws",
+          "title": {
+            "zh": "立法否决",
+            "en": "Lawmaking & veto"
+          },
+          "icon": "book",
+          "placement": [
+            "chat.panel",
+            "features"
+          ]
+        }
+      ]
+    }
+  }
+}
