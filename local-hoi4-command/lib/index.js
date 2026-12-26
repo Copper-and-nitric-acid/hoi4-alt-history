@@ -2,10 +2,10 @@
 // The assistant writes the narrative and keeps the books; this plugin owns the
 // setup wizard, the live mirror (state.json), graphical dashboards (state gauges,
 // characters, veto players, lawmaking), quick orders and d100.
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync, writeFileSync, renameSync, mkdirSync, existsSync } from 'node:fs'
 import { createHash, createHmac, timingSafeEqual, X509Certificate, constants as cryptoConstants, verify as verifySignature, hkdfSync, createDecipheriv } from 'node:crypto'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { join, dirname, basename } from 'node:path'
 import { inflateSync } from 'node:zlib'
 
 export const name = 'local-hoi4-command'
@@ -14,6 +14,11 @@ const isEn = (locale) => String(locale ?? '').startsWith('en')
 const dshHome = () => process.env.DSH_HOME || join(homedir(), '.dsh')
 const statePath = () => join(dshHome(), 'dsh-go', 'hoi4', 'state.json')
 const keyPath = () => join(dshHome(), 'dsh-go', 'hoi4', 'save.key')
+const achPath = () => join(dshHome(), 'dsh-go', 'hoi4', 'achievements.json')
+const ACH_TITLES = {
+  layer1: '恭喜你成功破开了第一层',
+  layer2: '看来，存档已经被你破解了awa',
+}
 const keysDir = () => join(dshHome(), 'dsh-go', 'hoi4', 'keys')
 const BIN_MAGIC = 'HOI4BIN1'
 const BIN_HEADER_V1 = 84
@@ -295,6 +300,7 @@ function verifyBin(file) {
 function loadState(scope) {
   const bin = newestBin(scope)
   if (bin !== undefined) {
+    checkHiddenAchievements(scope, bin)
     const checked = verifyBin(bin)
     if (checked.integrity === 'sealed') return checked
     return { integrity: 'tampered', reason: checked.reason, file: bin }
@@ -325,6 +331,10 @@ function tamperedView(caps, res) {
       text: '权威存档是 .bin；.yml / state.json 只是只读视图。修改 .bin、.db 或 .yml 都不会被采信。',
     },
   ]
+  const achs = readAchievements()
+  if (achs.length > 0) {
+    children.push({ type: 'callout', tone: 'good', text: clip(`🏆 隐藏成就：${achs.map((a) => a.title).join(' · ')}`, 140) })
+  }
   if (hasV2(caps)) {
     children.push({
       type: 'actions',
@@ -358,6 +368,66 @@ function pickOf(scope) {
 function lastRoll(scope) {
   const list = rolls.get(keyOf(scope)) ?? []
   return list.length > 0 ? list[list.length - 1] : undefined
+}
+
+function readAchievements() {
+  try {
+    const data = JSON.parse(readFileSync(achPath(), 'utf8'))
+    return Array.isArray(data?.unlocked) ? data.unlocked : []
+  } catch {
+    return []
+  }
+}
+
+function unlockAchievement(id) {
+  try {
+    const list = readAchievements()
+    if (list.some((x) => x && x.id === id)) return
+    list.push({ id, title: ACH_TITLES[id] ?? id, at: new Date().toISOString() })
+    const file = achPath()
+    mkdirSync(dirname(file), { recursive: true })
+    const tmp = file + '.tmp'
+    writeFileSync(tmp, JSON.stringify({ unlocked: list }, null, 2) + '\n')
+    renameSync(tmp, file)
+  } catch { /* achievements are best-effort */ }
+}
+
+function manifestNumber(text, key) {
+  const m = text.match(new RegExp('^\\s*' + key + ':\\s*([-0-9.]+)', 'm'))
+  return m ? Number(m[1]) : NaN
+}
+
+function findManifestFor(binPath, scope) {
+  const name = basename(binPath).replace(/\.bin$/i, '.yml')
+  const candidates = [join(dirname(binPath), name)]
+  for (const dir of saveDirs(scope)) candidates.push(join(dir, name))
+  for (const c of candidates) {
+    try { if (existsSync(c)) return c } catch { /* next */ }
+  }
+  return undefined
+}
+
+function checkHiddenAchievements(scope, binPath) {
+  // hidden #1: the key bundle has been unlocked (plaintext private key appeared in keys/)
+  try {
+    if (existsSync(join(keysDir(), 'private.key')) || existsSync(join(keysDir(), 'keystore.p12'))) {
+      unlockAchievement('layer1')
+    }
+  } catch { /* ignore */ }
+  // hidden #2: the authoritative .bin was touched after it was sealed (mtime mismatch / later than last write)
+  try {
+    const yml = findManifestFor(binPath, scope)
+    if (!yml) return
+    const text = readFileSync(yml, 'utf8')
+    const recorded = manifestNumber(text, 'bin_mtime')
+    const sealed = manifestNumber(text, 'sealed_at_unix')
+    const sibling = join(dirname(yml), basename(binPath))
+    const target = existsSync(sibling) ? sibling : binPath
+    const actual = statSync(target).mtimeMs / 1000
+    const movedFromSeal = Number.isFinite(recorded) && Math.abs(actual - recorded) > 2
+    const laterThanWrite = Number.isFinite(sealed) && actual > sealed + 2
+    if (movedFromSeal || laterThanWrite) unlockAchievement('layer2')
+  } catch { /* ignore */ }
 }
 
 function noCampaignView(caps) {
@@ -451,6 +521,10 @@ function commandViewV2(st, caps, roll, integrity) {
         : { type: 'badge', text: en ? 'Unsealed' : '未封存', tone: 'warn' },
     ],
   })
+  const achList = readAchievements()
+  if (achList.length > 0) {
+    children.push({ type: 'callout', tone: 'good', text: clip(`🏆 隐藏成就：${achList.map((a) => a.title).join(' · ')}`, 140) })
+  }
 
   children.push({
     type: 'row',
@@ -606,7 +680,10 @@ function commandViewV1(st, caps, roll) {
   const vetoes = Array.isArray(st.vetoPlayers) ? st.vetoPlayers.slice(0, 4) : []
   const log = Array.isArray(st.log) ? st.log.slice(-3) : []
 
-  const children = [
+  const children = []
+  const achV1 = readAchievements()
+  if (achV1.length > 0) children.push({ type: 'text', text: clip(`🏆 隐藏成就：${achV1.map((a) => a.title).join(' · ')}`, 140) })
+  children.push(
     {
       type: 'row',
       children: [
@@ -623,7 +700,7 @@ function commandViewV1(st, caps, roll) {
       type: 'text',
       text: clip(`${en ? 'Pop' : '人口'} ${num(s.population)}M · ${en ? 'approval' : '支持'} ${num(s.approval)} · ${en ? 'stability' : '稳定'} ${num(s.stability)} · ${en ? 'divisions' : '师'} ${num(m.divisions)} (${num(m.equipmentRate)}%)`, 90),
     },
-  ]
+  )
   if (crisis.length > 0) {
     children.push({
       type: 'chart',
