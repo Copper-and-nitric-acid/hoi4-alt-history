@@ -229,6 +229,7 @@ def export_yaml(state: dict, save_name: str, info: dict, out: Path):
             'bin_sig_sha256': info.get('sig_sha256'),
             'cert_serial': info.get('cert_serial'),
             'sealed_at_unix': info['created'],
+            'bin_mtime': round(float(info.get('mtime', 0.0)), 3),
         },
         'counts': {
             'characters': len(state.get('characters') or []),
@@ -261,6 +262,7 @@ def update_db_meta(db: Path, info: dict, save_name: str):
         ('bin_sig_sha256', info.get('sig_sha256') or ''),
         ('cert_serial', info.get('cert_serial') or ''),
         ('sealed_at_unix', str(info['created'])),
+        ('bin_mtime', f"{float(info.get('mtime', 0.0)):.3f}"),
     ]
     con.executemany('INSERT OR REPLACE INTO meta VALUES (?,?)', rows)
     con.commit()
@@ -281,6 +283,7 @@ def cmd_pack(args):
     data, info = unseal(out.read_bytes(), keys)
     if json.dumps(data, sort_keys=True) != json.dumps(state, sort_keys=True):
         raise SystemExit('round-trip mismatch')
+    info['mtime'] = out.stat().st_mtime
     export_yaml(state, base.name, info, base.with_suffix('.yml'))
     db = Path(args.db) if args.db else base.with_suffix('.db')
     update_db_meta(db, info, base.name)

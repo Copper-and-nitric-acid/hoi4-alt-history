@@ -2,7 +2,7 @@
 // hoi4-alt-history save sealer — JS (pnpm) twin of save_io.py.
 // Format v3: header(88) + RSA-PSS(512) + [nonce(12) || AES-256-GCM(zlib(JSON))]
 // Legacy v1/v2 verification supported.
-import { readFileSync, writeFileSync, existsSync, renameSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync, renameSync, mkdirSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -172,6 +172,7 @@ function exportManifest(state, baseName, info, outPath) {
   y.push(`  bin_sig_sha256: ${info.sig_sha256 || 'null'}`)
   y.push(`  cert_serial: ${info.cert_serial || 'null'}`)
   y.push(`  sealed_at_unix: ${info.created}`)
+  y.push(`  bin_mtime: ${info.mtime}`)
   y.push('counts:')
   y.push(`  characters: ${(state.characters || []).length}`)
   y.push(`  vetoPlayers: ${(state.vetoPlayers || []).length}`)
@@ -190,7 +191,7 @@ async function updateDbMeta(dbPath, info, saveName) {
     const rows = [['save', saveName], ['sealed_bin', saveName + '.bin'], ['bin_version', String(info.version)],
       ['bin_cipher', info.cipher || ''], ['bin_sha256', info.sha256], ['bin_hmac', info.hmac],
       ['bin_sig_alg', info.sig_alg || ''], ['bin_sig_sha256', info.sig_sha256 || ''],
-      ['cert_serial', info.cert_serial || ''], ['sealed_at_unix', String(info.created)]]
+      ['cert_serial', info.cert_serial || ''], ['sealed_at_unix', String(info.created)], ['bin_mtime', String(info.mtime ?? '')]]
     for (const [k, v] of rows) stmt.run(k, v)
     db.close()
   } catch (e) {
@@ -209,6 +210,7 @@ async function cmdPack(o) {
   mkdirSync(dirname(out), { recursive: true }); writeFileSync(tmp, blob); renameSync(tmp, out)
   const back = unseal(readFileSync(out), keys)
   if (JSON.stringify(back.data) !== JSON.stringify(state)) throw new Error('round-trip mismatch')
+  back.info.mtime = statSync(out).mtimeMs / 1000
   exportManifest(state, base.split('/').pop(), back.info, base + '.yml')
   await updateDbMeta(o.db || base + '.db', back.info, base.split('/').pop())
   if (o.mirror) writeFileSync(o.mirror, JSON.stringify(state, null, 2) + '\n')
